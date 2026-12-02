@@ -10,7 +10,7 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 
-    <!-- OpenGraph (Dynamic URL/Title/Description will be updated per route by seoConfig) -->
+    <!-- OpenGraph -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="FinRateCalc" />
@@ -39,30 +39,15 @@
       rel="stylesheet"
     />
 
-    <!-- Site-wide Structured Data (Organization & WebApplication) -->
+    <!-- Site-wide Organization Schema -->
     <script type="application/ld+json">
-      [
-        {
-          "@context": "https://schema.org",
-          "@type": "Organization",
-          "name": "FinRateCalc",
-          "url": "https://finratecalc.com/",
-          "logo": "https://finratecalc.com/og-image.svg"
-        },
-        {
-          "@context": "https://schema.org",
-          "@type": "WebApplication",
-          "name": "FinRateCalc US Financial Calculators",
-          "url": "https://finratecalc.com/",
-          "applicationCategory": "FinanceApplication",
-          "operatingSystem": "All",
-          "offers": {
-            "@type": "Offer",
-            "price": "0",
-            "priceCurrency": "USD"
-          }
-        }
-      ]
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "FinRateCalc",
+        "url": "https://finratecalc.com/",
+        "logo": "https://finratecalc.com/og-image.svg"
+      }
     </script>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased font-sans selection:bg-emerald-100 selection:text-emerald-900">
