@@ -1,292 +1,282 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { CalculatorType, MarketRate, RecentCalculation } from './types';
-import { Header } from './components/Header';
-import { MortgageCalculator } from './components/MortgageCalculator';
-import { TakeHomePayCalculator } from './components/TakeHomePayCalculator';
-import { Retirement401kCalculator } from './components/Retirement401kCalculator';
-import { AutoLoanCalculator } from './components/AutoLoanCalculator';
-import { PersonalLoanCalculator } from './components/PersonalLoanCalculator';
-import { CompoundInterestCalculator } from './components/CompoundInterestCalculator';
-import { ExtraPaymentsCalculator } from './components/ExtraPaymentsCalculator';
-import { InflationCalculator } from './components/InflationCalculator';
-import { AllCalculatorsDirectory } from './components/AllCalculatorsDirectory';
-import { ScenarioComparisonModal } from './components/ScenarioComparisonModal';
-import { ReportModal } from './components/ReportModal';
-import { Footer } from './components/Footer';
-import { calculateMortgage } from './utils/calculators';
-import {
-  applyCalculatorSEO,
-  applyInfoPageSEO,
-  CALC_SEO_META,
-  getCalcFromPathname,
-  getInfoPageFromPathname,
-  InfoPageType,
-} from './seoConfig';
+import { CalculatorType } from './types';
 
-export default function App() {
-  const [activeCalc, setActiveCalc] = useState<CalculatorType>(() =>
-    getCalcFromPathname(window.location.pathname)
-  );
-  const [infoPage, setInfoPage] = useState<InfoPageType | null>(() =>
-    getInfoPageFromPathname(window.location.pathname)
-  );
-  const [isCompareOpen, setIsCompareOpen] = useState(false);
-  const [isReportOpen, setIsReportOpen] = useState(false);
-  const [reportTitle, setReportTitle] = useState('US Financial Analysis Report');
-  const [reportData, setReportData] = useState<any>(null);
+export interface CalcSeoMeta {
+  slug: string;
+  title: string;
+  description: string;
+  name: string;
+  faqs: { question: string; answer: string }[];
+}
 
-  // Sync URL and dynamic SEO tags whenever route changes
-  useEffect(() => {
-    if (infoPage) {
-      applyInfoPageSEO(infoPage);
-    } else {
-      applyCalculatorSEO(activeCalc);
-    }
-  }, [activeCalc, infoPage]);
+export type InfoPageType = 'methodology' | 'privacy-trust' | 'contact';
 
-  // Support browser Back / Forward navigation
-  useEffect(() => {
-    const handlePopState = () => {
-      setInfoPage(getInfoPageFromPathname(window.location.pathname));
-      setActiveCalc(getCalcFromPathname(window.location.pathname));
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, []);
+const SITE_ORIGIN = 'https://finratecalc.com';
 
-  const navigateToCalc = useCallback((type: CalculatorType) => {
-    setInfoPage(null);
-    setActiveCalc(type);
-    const meta = CALC_SEO_META[type] ?? CALC_SEO_META.mortgage;
-    if (window.location.pathname !== meta.slug) {
-      window.history.pushState({}, '', meta.slug);
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
-
-  // Recent calculations state initialized from localStorage
-  const [recentCalculations, setRecentCalculations] = useState<RecentCalculation[]>(() => {
-    try {
-      const saved = localStorage.getItem('finratecalc_recent');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {
-      // ignore
-    }
-    return [
+export const CALC_SEO_META: Record<string, CalcSeoMeta> = {
+  mortgage: {
+    slug: '/',
+    name: 'US Mortgage Calculator',
+    title: 'US Mortgage Calculator – Taxes, PMI & Payoff | FinRateCalc',
+    description:
+      'Estimate monthly US mortgage payments with property tax, homeowners insurance, PMI, and extra payoff savings using live FRED benchmark rates.',
+    faqs: [
       {
-        id: 'rec-1',
-        type: 'mortgage',
-        title: 'Mortgage: $400,000 (30-Yr)',
-        subtitle: '20% Down · 6.5% Interest Rate',
-        timestamp: Date.now() - 1000 * 60 * 15,
-        summaryValue: '$2,539.28/mo',
-        data: { homePrice: 400000, term: 30, rate: 6.5 },
+        question: 'How much down payment do I really need in the US?',
+        answer:
+          'While 20% down eliminates Private Mortgage Insurance (PMI), conventional loans start at 3% down, FHA loans at 3.5%, and VA/USDA loans offer 0% down for eligible borrowers.',
       },
       {
-        id: 'rec-2',
-        type: 'take-home',
-        title: 'Take-Home Pay ($95k Salary)',
-        subtitle: 'California · Single · Bi-Weekly',
-        timestamp: Date.now() - 1000 * 60 * 60,
-        summaryValue: '$2,410.60/chk',
-        data: { gross: 95000, state: 'CA' },
+        question: 'Should I choose a 15-year or a 30-year fixed loan?',
+        answer:
+          'A 30-year loan keeps monthly payments lower, while a 15-year fixed loan carries a lower interest rate and cuts total lifetime interest dramatically.',
       },
+    ],
+  },
+  'personal-loan': {
+    slug: '/personal-loan-calculator',
+    name: 'Personal Loan Calculator',
+    title: 'Personal Loan Calculator – Monthly APR | FinRateCalc',
+    description:
+      'Calculate fixed monthly personal loan payments, total interest cost, and origination fee impact across 12 to 84 month repayment terms.',
+    faqs: [
       {
-        id: 'rec-3',
-        type: '401k',
-        title: '401(k) Retirement Nest Egg',
-        subtitle: 'Age 30 to 65 · 10% Contribution',
-        timestamp: Date.now() - 1000 * 60 * 120,
-        summaryValue: '$1,842,500',
-        data: { currentAge: 30, retireAge: 65 },
+        question: 'Does paying off a personal loan early save interest?',
+        answer:
+          'Yes, provided your lender does not charge a prepayment penalty. Reducing principal early lowers remaining interest accruals.',
       },
-    ];
-  });
+    ],
+  },
+  compound: {
+    slug: '/compound-interest-calculator',
+    name: 'Compound Interest Calculator',
+    title: 'Compound Interest Calculator – Growth | FinRateCalc',
+    description:
+      'Project US investment growth with monthly contributions, daily or annual compounding, S&P 500 benchmarks, and inflation-adjusted returns.',
+    faqs: [
+      {
+        question: 'What is the Rule of 72 in compound interest?',
+        answer:
+          'Divide 72 by your annual rate of return to estimate how many years it takes for an investment to double (e.g., at 8%, 72 / 8 = 9 years).',
+      },
+    ],
+  },
+  'auto-loan': {
+    slug: '/auto-loan-calculator',
+    name: 'Auto Loan Calculator',
+    title: 'Auto Loan Calculator – Car Payment & Tax | FinRateCalc',
+    description:
+      'Calculate monthly car loan payments with trade-in value, sales tax, dealer fees, and 36 to 84 month financing comparisons.',
+    faqs: [
+      {
+        question: 'Does a trade-in reduce car sales tax?',
+        answer:
+          'In most US states, sales tax is calculated on the difference between the vehicle price and your trade-in allowance.',
+      },
+    ],
+  },
+  '401k': {
+    slug: '/401k-retirement-calculator',
+    name: '401(k) Retirement Calculator',
+    title: '401(k) Retirement Calculator – 2026 Match | FinRateCalc',
+    description:
+      'Forecast your 401(k) retirement nest egg with employer matching, salary growth, catch-up limits, and the $23,500 IRS contribution cap.',
+    faqs: [
+      {
+        question: 'Does employer match count toward the $23,500 401(k) cap?',
+        answer:
+          'No. The $23,500 cap applies to your own elective deferrals; employer matching falls under the higher combined IRS plan limit.',
+      },
+    ],
+  },
+  'extra-payments': {
+    slug: '/extra-mortgage-payment-calculator',
+    name: 'Extra Mortgage Payment Calculator',
+    title: 'Extra Mortgage Payment Calculator – Payoff | FinRateCalc',
+    description:
+      'See how extra monthly, annual, or biweekly mortgage principal payments shave years off your loan and save tens of thousands in interest.',
+    faqs: [
+      {
+        question: 'How many years does one extra mortgage payment per year save?',
+        answer:
+          'Making one extra principal-and-interest payment per year on a typical 30-year mortgage around 6.5% can cut roughly 4 to 5 years off your loan.',
+      },
+    ],
+  },
+  inflation: {
+    slug: '/inflation-calculator',
+    name: 'US Inflation Calculator',
+    title: 'US Inflation Calculator – CPI Power | FinRateCalc',
+    description:
+      'Measure how US Consumer Price Index (CPI) inflation erodes purchasing power and estimate future costs of living over 5 to 40 years.',
+    faqs: [
+      {
+        question: 'What US inflation rate should I use for long-term planning?',
+        answer:
+          'Financial planners commonly test 2.5% to 3.0% annualized inflation alongside current BLS CPI readings.',
+      },
+    ],
+  },
+  'take-home': {
+    slug: '/take-home-pay-calculator',
+    name: 'US Take-Home Pay Calculator',
+    title: 'US Take-Home Pay Calculator – Net Salary | FinRateCalc',
+    description:
+      'Convert gross annual salary or hourly pay into net biweekly and monthly take-home pay after Federal brackets, FICA, and 401(k) deductions.',
+    faqs: [
+      {
+        question: 'How do 401(k) contributions affect take-home pay?',
+        answer:
+          'Traditional pre-tax 401(k) deferrals reduce Federal taxable wages dollar-for-dollar, lowering current tax withholding.',
+      },
+    ],
+  },
+  directory: {
+    slug: '/financial-calculators',
+    name: 'US Financial Calculators Directory',
+    title: 'US Financial Calculators Directory | FinRateCalc',
+    description:
+      'Browse all free US financial calculators on FinRateCalc: mortgage, personal loan, auto loan, 401(k), compound interest, inflation, and paycheck tools.',
+    faqs: [
+      {
+        question: 'Are all FinRateCalc calculators free to use?',
+        answer:
+          'Yes. Every calculator runs locally in your browser with PDF report and comparison support at zero cost.',
+      },
+    ],
+  },
+};
 
-  // Save recents to localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem('finratecalc_recent', JSON.stringify(recentCalculations));
-    } catch (e) {
-      // ignore
-    }
-  }, [recentCalculations]);
+export const INFO_PAGE_SEO_META: Record<InfoPageType, CalcSeoMeta> = {
+  methodology: {
+    slug: '/methodology',
+    name: 'Methodology & Market Data Sources',
+    title: 'Methodology & Data Sources | FinRateCalc',
+    description:
+      'Learn how FinRateCalc computes mortgage amortization, IRS 2026 401(k) caps, Federal tax brackets, and FRED benchmark market rates.',
+    faqs: [
+      {
+        question: 'Where do FinRateCalc benchmark rates come from?',
+        answer:
+          'Reference rates are aligned with Federal Reserve Economic Data (FRED), Freddie Mac PMMS, IRS contribution limits, and BLS CPI reports.',
+      },
+    ],
+  },
+  'privacy-trust': {
+    slug: '/privacy-trust',
+    name: 'Privacy & Trust Commitment',
+    title: 'Privacy & Trust Commitment | FinRateCalc',
+    description:
+      'FinRateCalc processes all financial calculations locally in your browser without selling personal income, debt, or credit data.',
+    faqs: [
+      {
+        question: 'Does FinRateCalc store my financial inputs on a server?',
+        answer:
+          'No. Your calculator inputs stay locally inside your browser and are never transmitted to third-party data brokers.',
+      },
+    ],
+  },
+  contact: {
+    slug: '/contact',
+    name: 'Contact FinRateCalc',
+    title: 'Contact FinRateCalc | FinRateCalc',
+    description:
+      'Get in touch with the FinRateCalc team for rate corrections, calculator feedback, or support inquiries.',
+    faqs: [
+      {
+        question: 'How can I report a rate update or bug?',
+        answer:
+          'Reach out to our editorial and engineering team via our official contact page with the calculator URL and details.',
+      },
+    ],
+  },
+};
 
-  // Handle clicking market rate in the top bar
-  const handleApplyMarketRate = (rate: MarketRate) => {
-    if (rate.targetCalc) {
-      navigateToCalc(rate.targetCalc);
-    }
-  };
+export function getCalcFromPathname(pathname: string): CalculatorType {
+  const clean = pathname === '/' ? '/' : pathname.replace(/\/+$/, '').toLowerCase();
+  const matchedEntry = Object.entries(CALC_SEO_META).find(([, meta]) => meta.slug === clean);
+  return (matchedEntry ? matchedEntry[0] : 'mortgage') as CalculatorType;
+}
 
-  // Open formatted PDF report
-  const handleOpenReport = (title?: string, data?: any) => {
-    if (title && data) {
-      setReportTitle(title);
-      setReportData(data);
-    } else {
-      const defaultCalc = calculateMortgage({
-        homePrice: 400000,
-        downPaymentPercent: 20,
-        downPaymentDollar: 80000,
-        downPaymentMode: 'percent',
-        loanTermYears: 30,
-        interestRate: 6.5,
-        propertyTaxAnnual: 4800,
-        homeInsuranceAnnual: 1400,
-        hoaAnnual: 0,
-        pmiRate: 0.58,
-        includePmiAuto: true,
-        extraPaymentMonthly: 0,
-        extraPaymentAnnual: 0,
-        extraPaymentOneTime: 0,
-        extraPaymentOneTimeMonth: 1,
-        startDate: '2026-11',
-      });
-      setReportTitle('Mortgage Loan & Escrow Report');
-      setReportData({
-        type: 'mortgage',
-        inputs: { homePrice: 400000, loanTermYears: 30, interestRate: 6.5 },
-        result: defaultCalc,
-      });
-    }
-    setIsReportOpen(true);
-  };
+export function getInfoPageFromPathname(pathname: string): InfoPageType | null {
+  const clean = pathname === '/' ? '/' : pathname.replace(/\/+$/, '').toLowerCase();
+  const matchedEntry = Object.entries(INFO_PAGE_SEO_META).find(([, meta]) => meta.slug === clean);
+  return matchedEntry ? (matchedEntry[0] as InfoPageType) : null;
+}
 
-  const handleSelectRecent = (item: RecentCalculation) => {
-    navigateToCalc(item.type);
-  };
+function upsertMeta(selector: string, attrName: 'name' | 'property', attrVal: string, content: string) {
+  let el = document.head.querySelector(selector) as HTMLMetaElement | null;
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute(attrName, attrVal);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
 
-  return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-emerald-100 selection:text-emerald-900">
-      {/* Header */}
-      <Header
-        activeCalc={activeCalc}
-        onSelectCalc={navigateToCalc}
-        onOpenReport={() => handleOpenReport()}
-        onOpenCompare={() => setIsCompareOpen(true)}
-        onApplyMarketRate={handleApplyMarketRate}
-        recentCalculations={recentCalculations}
-        onSelectRecent={handleSelectRecent}
-      />
+function applySeoMeta(meta: CalcSeoMeta) {
+  const canonicalUrl = meta.slug === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${meta.slug}`;
 
-      {/* Main Content Viewport */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {infoPage === 'methodology' && (
-          <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Methodology &amp; Market Data Sources</h1>
-            <p className="text-slate-600 leading-relaxed">
-              FinRateCalc models US loan amortization, PMI drop-off thresholds (78%–80% LTV), IRS 2026 401(k)
-              elective deferral limits ($23,500), and Federal income &amp; FICA tax withholdings using standard
-              institutional formulas.
-            </p>
-            <p className="text-slate-600 leading-relaxed">
-              Benchmark rates shown in the market ticker reference Freddie Mac Primary Mortgage Market Survey (PMMS),
-              Federal Reserve Economic Data (FRED), and Bureau of Labor Statistics (BLS) CPI indicators.
-            </p>
-            <button
-              type="button"
-              onClick={() => navigateToCalc('mortgage')}
-              className="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition"
-            >
-              Back to Mortgage Calculator
-            </button>
-          </section>
-        )}
+  document.title = meta.title;
+  upsertMeta('meta[name="description"]', 'name', 'description', meta.description);
+  upsertMeta('meta[property="og:title"]', 'property', 'og:title', meta.title);
+  upsertMeta('meta[property="og:description"]', 'property', 'og:description', meta.description);
+  upsertMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+  upsertMeta('meta[name="twitter:title"]', 'name', 'twitter:title', meta.title);
+  upsertMeta('meta[name="twitter:description"]', 'name', 'twitter:description', meta.description);
 
-        {infoPage === 'privacy-trust' && (
-          <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Privacy &amp; Trust Commitment</h1>
-            <p className="text-slate-600 leading-relaxed">
-              All mortgage, salary, auto loan, and retirement calculations run 100% locally inside your web browser.
-              FinRateCalc does not collect, sell, or transmit your personal income, loan amounts, or tax inputs to
-              third-party brokers.
-            </p>
-            <p className="text-slate-600 leading-relaxed">
-              Recent calculation history is stored only in your browser&apos;s local storage so you can clear it anytime.
-            </p>
-            <button
-              type="button"
-              onClick={() => navigateToCalc('mortgage')}
-              className="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition"
-            >
-              Back to Calculators
-            </button>
-          </section>
-        )}
+  let canonicalLink = document.head.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+  if (!canonicalLink) {
+    canonicalLink = document.createElement('link');
+    canonicalLink.rel = 'canonical';
+    document.head.appendChild(canonicalLink);
+  }
+  canonicalLink.href = canonicalUrl;
 
-        {infoPage === 'contact' && (
-          <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Contact FinRateCalc</h1>
-            <p className="text-slate-600 leading-relaxed">
-              Have feedback on a calculation formula, US tax bracket update, or feature suggestion? Reach our team at{' '}
-              <a href="mailto:support@finratecalc.com" className="text-emerald-700 font-semibold underline">
-                support@finratecalc.com
-              </a>
-              .
-            </p>
-            <button
-              type="button"
-              onClick={() => navigateToCalc('mortgage')}
-              className="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition"
-            >
-              Back to Calculators
-            </button>
-          </section>
-        )}
+  const jsonLdGraph = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: meta.name,
+      url: canonicalUrl,
+      description: meta.description,
+      applicationCategory: 'FinanceApplication',
+      operatingSystem: 'All',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: meta.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    },
+  ];
 
-        {!infoPage && activeCalc === 'mortgage' && (
-          <MortgageCalculator onOpenReport={handleOpenReport} />
-        )}
+  let script = document.getElementById('finrate-dynamic-jsonld') as HTMLScriptElement | null;
+  if (!script) {
+    script = document.createElement('script');
+    script.id = 'finrate-dynamic-jsonld';
+    script.type = 'application/ld+json';
+    document.head.appendChild(script);
+  }
+  script.textContent = JSON.stringify(jsonLdGraph);
+}
 
-        {!infoPage && activeCalc === 'take-home' && (
-          <TakeHomePayCalculator onOpenReport={handleOpenReport} />
-        )}
+export function applyCalculatorSEO(calcType: CalculatorType) {
+  const meta = CALC_SEO_META[calcType] ?? CALC_SEO_META.mortgage;
+  applySeoMeta(meta);
+}
 
-        {!infoPage && activeCalc === '401k' && (
-          <Retirement401kCalculator onOpenReport={handleOpenReport} />
-        )}
-
-        {!infoPage && activeCalc === 'auto-loan' && (
-          <AutoLoanCalculator onOpenReport={handleOpenReport} />
-        )}
-
-        {!infoPage && activeCalc === 'personal-loan' && (
-          <PersonalLoanCalculator onOpenReport={handleOpenReport} />
-        )}
-
-        {!infoPage && activeCalc === 'compound' && (
-          <CompoundInterestCalculator onOpenReport={handleOpenReport} />
-        )}
-
-        {!infoPage && activeCalc === 'extra-payments' && (
-          <ExtraPaymentsCalculator onOpenReport={handleOpenReport} />
-        )}
-
-        {!infoPage && activeCalc === 'inflation' && (
-          <InflationCalculator onOpenReport={handleOpenReport} />
-        )}
-
-        {!infoPage && activeCalc === 'directory' && (
-          <AllCalculatorsDirectory onSelectCalc={navigateToCalc} />
-        )}
-      </main>
-
-      {/* Footer */}
-      <Footer onSelectCalc={navigateToCalc} />
-
-      {/* Modals */}
-      <ScenarioComparisonModal
-        isOpen={isCompareOpen}
-        onClose={() => setIsCompareOpen(false)}
-      />
-
-      <ReportModal
-        isOpen={isReportOpen}
-        onClose={() => setIsReportOpen(false)}
-        reportTitle={reportTitle}
-        reportData={reportData}
-      />
-    </div>
-  );
+export function applyInfoPageSEO(page: InfoPageType) {
+  const meta = INFO_PAGE_SEO_META[page];
+  applySeoMeta(meta);
 }
