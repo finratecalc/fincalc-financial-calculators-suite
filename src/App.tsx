@@ -14,25 +14,40 @@ import { ScenarioComparisonModal } from './components/ScenarioComparisonModal';
 import { ReportModal } from './components/ReportModal';
 import { Footer } from './components/Footer';
 import { calculateMortgage } from './utils/calculators';
-import { applyCalculatorSEO, CALC_SEO_META, getCalcFromPathname } from './seoConfig';
+import {
+  applyCalculatorSEO,
+  applyInfoPageSEO,
+  CALC_SEO_META,
+  getCalcFromPathname,
+  getInfoPageFromPathname,
+  InfoPageType,
+} from './seoConfig';
 
 export default function App() {
   const [activeCalc, setActiveCalc] = useState<CalculatorType>(() =>
     getCalcFromPathname(window.location.pathname)
+  );
+  const [infoPage, setInfoPage] = useState<InfoPageType | null>(() =>
+    getInfoPageFromPathname(window.location.pathname)
   );
   const [isCompareOpen, setIsCompareOpen] = useState(false);
   const [isReportOpen, setIsReportOpen] = useState(false);
   const [reportTitle, setReportTitle] = useState('US Financial Analysis Report');
   const [reportData, setReportData] = useState<any>(null);
 
-  // Sync URL and dynamic SEO tags whenever calculator changes
+  // Sync URL and dynamic SEO tags whenever route changes
   useEffect(() => {
-    applyCalculatorSEO(activeCalc);
-  }, [activeCalc]);
+    if (infoPage) {
+      applyInfoPageSEO(infoPage);
+    } else {
+      applyCalculatorSEO(activeCalc);
+    }
+  }, [activeCalc, infoPage]);
 
   // Support browser Back / Forward navigation
   useEffect(() => {
     const handlePopState = () => {
+      setInfoPage(getInfoPageFromPathname(window.location.pathname));
       setActiveCalc(getCalcFromPathname(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
@@ -40,6 +55,7 @@ export default function App() {
   }, []);
 
   const navigateToCalc = useCallback((type: CalculatorType) => {
+    setInfoPage(null);
     setActiveCalc(type);
     const meta = CALC_SEO_META[type] ?? CALC_SEO_META.mortgage;
     if (window.location.pathname !== meta.slug) {
@@ -156,39 +172,102 @@ export default function App() {
 
       {/* Main Content Viewport */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {activeCalc === 'mortgage' && (
+        {infoPage === 'methodology' && (
+          <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Methodology &amp; Market Data Sources</h1>
+            <p className="text-slate-600 leading-relaxed">
+              FinRateCalc models US loan amortization, PMI drop-off thresholds (78%–80% LTV), IRS 2026 401(k)
+              elective deferral limits ($23,500), and Federal income &amp; FICA tax withholdings using standard
+              institutional formulas.
+            </p>
+            <p className="text-slate-600 leading-relaxed">
+              Benchmark rates shown in the market ticker reference Freddie Mac Primary Mortgage Market Survey (PMMS),
+              Federal Reserve Economic Data (FRED), and Bureau of Labor Statistics (BLS) CPI indicators.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigateToCalc('mortgage')}
+              className="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition"
+            >
+              Back to Mortgage Calculator
+            </button>
+          </section>
+        )}
+
+        {infoPage === 'privacy-trust' && (
+          <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Privacy &amp; Trust Commitment</h1>
+            <p className="text-slate-600 leading-relaxed">
+              All mortgage, salary, auto loan, and retirement calculations run 100% locally inside your web browser.
+              FinRateCalc does not collect, sell, or transmit your personal income, loan amounts, or tax inputs to
+              third-party brokers.
+            </p>
+            <p className="text-slate-600 leading-relaxed">
+              Recent calculation history is stored only in your browser&apos;s local storage so you can clear it anytime.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigateToCalc('mortgage')}
+              className="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition"
+            >
+              Back to Calculators
+            </button>
+          </section>
+        )}
+
+        {infoPage === 'contact' && (
+          <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">Contact FinRateCalc</h1>
+            <p className="text-slate-600 leading-relaxed">
+              Have feedback on a calculation formula, US tax bracket update, or feature suggestion? Reach our team at{' '}
+              <a href="mailto:support@finratecalc.com" className="text-emerald-700 font-semibold underline">
+                support@finratecalc.com
+              </a>
+              .
+            </p>
+            <button
+              type="button"
+              onClick={() => navigateToCalc('mortgage')}
+              className="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-600 text-white font-medium hover:bg-emerald-700 transition"
+            >
+              Back to Calculators
+            </button>
+          </section>
+        )}
+
+        {!infoPage && activeCalc === 'mortgage' && (
           <MortgageCalculator onOpenReport={handleOpenReport} />
         )}
 
-        {activeCalc === 'take-home' && (
+        {!infoPage && activeCalc === 'take-home' && (
           <TakeHomePayCalculator onOpenReport={handleOpenReport} />
         )}
 
-        {activeCalc === '401k' && (
+        {!infoPage && activeCalc === '401k' && (
           <Retirement401kCalculator onOpenReport={handleOpenReport} />
         )}
 
-        {activeCalc === 'auto-loan' && (
+        {!infoPage && activeCalc === 'auto-loan' && (
           <AutoLoanCalculator onOpenReport={handleOpenReport} />
         )}
 
-        {activeCalc === 'personal-loan' && (
+        {!infoPage && activeCalc === 'personal-loan' && (
           <PersonalLoanCalculator onOpenReport={handleOpenReport} />
         )}
 
-        {activeCalc === 'compound' && (
+        {!infoPage && activeCalc === 'compound' && (
           <CompoundInterestCalculator onOpenReport={handleOpenReport} />
         )}
 
-        {activeCalc === 'extra-payments' && (
+        {!infoPage && activeCalc === 'extra-payments' && (
           <ExtraPaymentsCalculator onOpenReport={handleOpenReport} />
         )}
 
-        {activeCalc === 'inflation' && (
+        {!infoPage && activeCalc === 'inflation' && (
           <InflationCalculator onOpenReport={handleOpenReport} />
         )}
 
-        {activeCalc === 'directory' && (
+        {!infoPage && activeCalc === 'directory' && (
           <AllCalculatorsDirectory onSelectCalc={navigateToCalc} />
         )}
       </main>
