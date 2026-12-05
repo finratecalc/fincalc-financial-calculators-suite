@@ -26,19 +26,29 @@ const ROUTES = [
         answer:
           'A 30-year loan keeps monthly payments lower, while a 15-year fixed loan carries a lower interest rate and cuts total lifetime interest dramatically.',
       },
+      {
+        question: 'When does PMI automatically drop off a conventional mortgage?',
+        answer:
+          'Under the federal Homeowners Protection Act, lenders must automatically cancel PMI once your scheduled loan-to-value (LTV) ratio reaches 78%, and you can request cancellation at 80% LTV.',
+      },
     ],
   },
   {
     slug: '/personal-loan-calculator',
     name: 'Personal Loan Calculator',
-    title: 'Personal Loan Calculator – Monthly APR | FinRateCalc',
+    title: 'Personal Loan Calculator – Fixed APR & Payoff | FinRateCalc',
     description:
-      'Calculate fixed monthly personal loan payments, total interest cost, and origination fee impact across 12 to 84 month repayment terms.',
+      'Calculate fixed-rate personal loan monthly payments, APR, origination fees, and early payoff savings across 12 to 84 month bank and online loan terms.',
     faqs: [
       {
         question: 'Does paying off a personal loan early save interest?',
         answer:
           'Yes, provided your lender does not charge a prepayment penalty. Reducing principal early lowers remaining interest accruals.',
+      },
+      {
+        question: 'What is a good APR for an unsecured personal loan?',
+        answer:
+          'Borrowers with excellent credit (740+ FICO) typically qualify for single-digit to low-teens APRs, while average credit scores see higher fixed rates depending on loan term.',
       },
     ],
   },
@@ -59,14 +69,19 @@ const ROUTES = [
   {
     slug: '/auto-loan-calculator',
     name: 'Auto Loan Calculator',
-    title: 'Auto Loan Calculator – Car Payment & Tax | FinRateCalc',
+    title: 'Auto Loan & Car Calculator with Taxes and Fees | FinRateCalc',
     description:
-      'Calculate monthly car loan payments with trade-in value, sales tax, dealer fees, and 36 to 84 month financing comparisons.',
+      'Calculate monthly car loan payments with trade-in value, state sales tax, dealer doc fees, down payment, and 36 to 84 month financing comparisons.',
     faqs: [
       {
         question: 'Does a trade-in reduce car sales tax?',
         answer:
           'In most US states, sales tax is calculated on the difference between the vehicle price and your trade-in allowance.',
+      },
+      {
+        question: 'Are dealer doc fees and title fees included in an auto loan?',
+        answer:
+          'Yes, if you roll taxes, title, registration, and dealer documentation fees into your financing instead of paying them upfront, those fees increase your monthly payment and total interest.',
       },
     ],
   },
@@ -86,22 +101,37 @@ const ROUTES = [
   },
   {
     slug: '/extra-mortgage-payment-calculator',
-    name: 'Extra Mortgage Payment Calculator',
-    title: 'Extra Mortgage Payment Calculator – Payoff | FinRateCalc',
+    name: 'Mortgage Payoff & Extra Payment Calculator',
+    title: 'Mortgage Payoff Calculator – Extra Payments & Early Payoff | FinRateCalc',
     description:
-      'See how extra monthly, annual, or biweekly mortgage principal payments shave years off your loan and save tens of thousands in interest.',
+      'Free mortgage payoff calculator with extra monthly, biweekly, or lump-sum principal payments. View your early payoff calendar and total interest saved.',
     faqs: [
       {
         question: 'How many years does one extra mortgage payment per year save?',
         answer:
           'Making one extra principal-and-interest payment per year on a typical 30-year mortgage around 6.5% can cut roughly 4 to 5 years off your loan.',
       },
+      {
+        question: 'Is paying extra every month better than a yearly lump sum?',
+        answer:
+          'Paying extra monthly reduces your principal balance sooner, saving slightly more interest than waiting to make a single lump-sum payment at the end of the year.',
+      },
+      {
+        question: 'Do biweekly mortgage payments pay off a home faster?',
+        answer:
+          'Yes. Paying half your monthly mortgage every two weeks results in 26 half-payments (13 full payments) per year instead of 12, accelerating your mortgage payoff.',
+      },
+      {
+        question: 'Should I tell my lender to apply extra payments to principal?',
+        answer:
+          'Always specify "apply to principal only" when submitting extra mortgage payments so your servicer does not hold the funds as an advance toward next month interest.',
+      },
     ],
   },
   {
     slug: '/inflation-calculator',
     name: 'US Inflation Calculator',
-    title: 'US Inflation Calculator – CPI Power | FinRateCalc',
+    title: 'US Inflation Calculator – CPI Purchasing Power | FinRateCalc',
     description:
       'Measure how US Consumer Price Index (CPI) inflation erodes purchasing power and estimate future costs of living over 5 to 40 years.',
     faqs: [
@@ -131,7 +161,7 @@ const ROUTES = [
     name: 'US Financial Calculators Directory',
     title: 'US Financial Calculators Directory | FinRateCalc',
     description:
-      'Browse all free US financial calculators on FinRateCalc: mortgage, personal loan, auto loan, 401(k), compound interest, inflation, and paycheck tools.',
+      'Browse all free US financial calculators on FinRateCalc: mortgage payoff, personal loan, auto loan, 401(k), compound interest, inflation, and paycheck tools.',
     faqs: [
       {
         question: 'Are all FinRateCalc calculators free to use?',
@@ -232,6 +262,28 @@ for (const route of ROUTES) {
           text: faq.answer,
         },
       })),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${SITE_ORIGIN}/`,
+        },
+        ...(route.slug !== '/'
+          ? [
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: route.name,
+                item: canonicalUrl,
+              },
+            ]
+          : []),
+      ],
     },
   ];
 
