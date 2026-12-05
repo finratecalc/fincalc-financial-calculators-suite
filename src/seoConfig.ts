@@ -30,19 +30,34 @@ export const CALC_SEO_META: Record<string, CalcSeoMeta> = {
         answer:
           'A 30-year loan keeps monthly payments lower, while a 15-year fixed loan carries a lower interest rate and cuts total lifetime interest dramatically.',
       },
+      {
+        question: 'When does PMI automatically drop off a conventional mortgage?',
+        answer:
+          'Under the federal Homeowners Protection Act, lenders must automatically cancel PMI once your scheduled loan-to-value (LTV) ratio reaches 78%, and you can request cancellation at 80% LTV.',
+      },
     ],
   },
   'personal-loan': {
     slug: '/personal-loan-calculator',
     name: 'Personal Loan Calculator',
-    title: 'Personal Loan Calculator – Monthly APR | FinRateCalc',
+    title: 'Personal Loan Calculator – Fixed APR & Payoff | FinRateCalc',
     description:
-      'Calculate fixed monthly personal loan payments, total interest cost, and origination fee impact across 12 to 84 month repayment terms.',
+      'Calculate fixed-rate personal loan monthly payments, APR, origination fees, and early payoff savings across 12 to 84 month bank and online loan terms.',
     faqs: [
       {
         question: 'Does paying off a personal loan early save interest?',
         answer:
           'Yes, provided your lender does not charge a prepayment penalty. Reducing principal early lowers remaining interest accruals.',
+      },
+      {
+        question: 'What is a good APR for an unsecured personal loan?',
+        answer:
+          'Borrowers with excellent credit (740+ FICO) typically qualify for single-digit to low-teens APRs, while average credit scores see higher fixed rates depending on loan term.',
+      },
+      {
+        question: 'How does an origination fee affect personal loan cost?',
+        answer:
+          'An origination fee (typically 1% to 8%) is either deducted from your loan proceeds or added to the balance, increasing your effective APR above the base interest rate.',
       },
     ],
   },
@@ -58,19 +73,29 @@ export const CALC_SEO_META: Record<string, CalcSeoMeta> = {
         answer:
           'Divide 72 by your annual rate of return to estimate how many years it takes for an investment to double (e.g., at 8%, 72 / 8 = 9 years).',
       },
+      {
+        question: 'Does daily compounding earn much more than monthly compounding?',
+        answer:
+          'Daily compounding earns slightly more than monthly or annual compounding at the same nominal rate, though regular monthly contributions usually have a far larger impact on ending wealth.',
+      },
     ],
   },
   'auto-loan': {
     slug: '/auto-loan-calculator',
     name: 'Auto Loan Calculator',
-    title: 'Auto Loan Calculator – Car Payment & Tax | FinRateCalc',
+    title: 'Auto Loan & Car Calculator with Taxes and Fees | FinRateCalc',
     description:
-      'Calculate monthly car loan payments with trade-in value, sales tax, dealer fees, and 36 to 84 month financing comparisons.',
+      'Calculate monthly car loan payments with trade-in value, state sales tax, dealer doc fees, down payment, and 36 to 84 month financing comparisons.',
     faqs: [
       {
         question: 'Does a trade-in reduce car sales tax?',
         answer:
           'In most US states, sales tax is calculated on the difference between the vehicle price and your trade-in allowance.',
+      },
+      {
+        question: 'Are dealer doc fees and title fees included in an auto loan?',
+        answer:
+          'Yes, if you roll taxes, title, registration, and dealer documentation fees into your financing instead of paying them upfront, those fees increase your monthly payment and total interest.',
       },
     ],
   },
@@ -86,26 +111,46 @@ export const CALC_SEO_META: Record<string, CalcSeoMeta> = {
         answer:
           'No. The $23,500 cap applies to your own elective deferrals; employer matching falls under the higher combined IRS plan limit.',
       },
+      {
+        question: 'How much should I contribute to get my full employer match?',
+        answer:
+          'Contribute at least enough to capture 100% of your employer matching formula (commonly 3% to 6% of gross salary), since matching contributions are an immediate 100% return.',
+      },
     ],
   },
   'extra-payments': {
     slug: '/extra-mortgage-payment-calculator',
-    name: 'Extra Mortgage Payment Calculator',
-    title: 'Extra Mortgage Payment Calculator – Payoff | FinRateCalc',
+    name: 'Mortgage Payoff & Extra Payment Calculator',
+    title: 'Mortgage Payoff Calculator – Extra Payments & Early Payoff | FinRateCalc',
     description:
-      'See how extra monthly, annual, or biweekly mortgage principal payments shave years off your loan and save tens of thousands in interest.',
+      'Free mortgage payoff calculator with extra monthly, biweekly, or lump-sum principal payments. View your early payoff calendar and total interest saved.',
     faqs: [
       {
         question: 'How many years does one extra mortgage payment per year save?',
         answer:
           'Making one extra principal-and-interest payment per year on a typical 30-year mortgage around 6.5% can cut roughly 4 to 5 years off your loan.',
       },
+      {
+        question: 'Is paying extra every month better than a yearly lump sum?',
+        answer:
+          'Paying extra monthly reduces your principal balance sooner, saving slightly more interest than waiting to make a single lump-sum payment at the end of the year.',
+      },
+      {
+        question: 'Do biweekly mortgage payments pay off a home faster?',
+        answer:
+          'Yes. Paying half your monthly mortgage every two weeks results in 26 half-payments (13 full payments) per year instead of 12, accelerating your mortgage payoff.',
+      },
+      {
+        question: 'Should I tell my lender to apply extra payments to principal?',
+        answer:
+          'Always specify "apply to principal only" when submitting extra mortgage payments so your servicer does not hold the funds as an advance toward next month interest.',
+      },
     ],
   },
   inflation: {
     slug: '/inflation-calculator',
     name: 'US Inflation Calculator',
-    title: 'US Inflation Calculator – CPI Power | FinRateCalc',
+    title: 'US Inflation Calculator – CPI Purchasing Power | FinRateCalc',
     description:
       'Measure how US Consumer Price Index (CPI) inflation erodes purchasing power and estimate future costs of living over 5 to 40 years.',
     faqs: [
@@ -113,6 +158,11 @@ export const CALC_SEO_META: Record<string, CalcSeoMeta> = {
         question: 'What US inflation rate should I use for long-term planning?',
         answer:
           'Financial planners commonly test 2.5% to 3.0% annualized inflation alongside current BLS CPI readings.',
+      },
+      {
+        question: 'How does inflation affect cash savings vs investments?',
+        answer:
+          'If your savings account APY is lower than the annual CPI inflation rate, your real purchasing power shrinks each year even though your nominal dollar balance grows.',
       },
     ],
   },
@@ -128,6 +178,11 @@ export const CALC_SEO_META: Record<string, CalcSeoMeta> = {
         answer:
           'Traditional pre-tax 401(k) deferrals reduce Federal taxable wages dollar-for-dollar, lowering current tax withholding.',
       },
+      {
+        question: 'What taxes are included in FICA deductions?',
+        answer:
+          'FICA consists of 6.2% Social Security tax (up to the annual wage base limit) and 1.45% Medicare tax on all earned wages.',
+      },
     ],
   },
   directory: {
@@ -135,7 +190,7 @@ export const CALC_SEO_META: Record<string, CalcSeoMeta> = {
     name: 'US Financial Calculators Directory',
     title: 'US Financial Calculators Directory | FinRateCalc',
     description:
-      'Browse all free US financial calculators on FinRateCalc: mortgage, personal loan, auto loan, 401(k), compound interest, inflation, and paycheck tools.',
+      'Browse all free US financial calculators on FinRateCalc: mortgage payoff, personal loan, auto loan, 401(k), compound interest, inflation, and paycheck tools.',
     faqs: [
       {
         question: 'Are all FinRateCalc calculators free to use?',
@@ -258,6 +313,28 @@ function applySeoMeta(meta: CalcSeoMeta) {
           text: faq.answer,
         },
       })),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: `${SITE_ORIGIN}/`,
+        },
+        ...(meta.slug !== '/'
+          ? [
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: meta.name,
+                item: canonicalUrl,
+              },
+            ]
+          : []),
+      ],
     },
   ];
 
