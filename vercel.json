@@ -1,5 +1,48 @@
 {
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/compound-interest",
+      "destination": "/compound-interest-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "calc", "value": "inflation" }],
+      "destination": "/inflation-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "calc", "value": "401k" }],
+      "destination": "/401k-retirement-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "calc", "value": "personal-loan" }],
+      "destination": "/personal-loan-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "calc", "value": "auto-loan" }],
+      "destination": "/auto-loan-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "calc", "value": "take-home" }],
+      "destination": "/take-home-pay-calculator",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "query", "key": "calc", "value": "extra-payments" }],
+      "destination": "/extra-mortgage-payment-calculator",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",
