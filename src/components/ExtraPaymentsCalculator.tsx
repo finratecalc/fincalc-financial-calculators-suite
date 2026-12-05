@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { Zap, TrendingDown, ArrowRight, CheckCircle2, Download } from 'lucide-react';
-import { calculateMortgage, formatCurrency, formatPercent } from '../utils/calculators';
+import { CheckCircle2, Download } from 'lucide-react';
+import { calculateMortgage, formatCurrency } from '../utils/calculators';
+import { CALC_SEO_META } from '../seoConfig';
 
 interface ExtraPaymentsCalculatorProps {
   onOpenReport?: (title: string, summary: any) => void;
@@ -13,6 +14,10 @@ export const ExtraPaymentsCalculator: React.FC<ExtraPaymentsCalculatorProps> = (
   const [interestRate, setInterestRate] = useState<number>(6.5);
   const [remainingYears, setRemainingYears] = useState<number>(30);
   const [extraMonthly, setExtraMonthly] = useState<number>(250);
+  const [extraAnnual, setExtraAnnual] = useState<number>(0);
+  const [extraOneTime, setExtraOneTime] = useState<number>(0);
+
+  const faqs = CALC_SEO_META['extra-payments'].faqs;
 
   // Calculate Base Scenario (No extra)
   const baseCalc = useMemo(() => {
@@ -51,12 +56,12 @@ export const ExtraPaymentsCalculator: React.FC<ExtraPaymentsCalculatorProps> = (
       pmiRate: 0,
       includePmiAuto: false,
       extraPaymentMonthly: extraMonthly,
-      extraPaymentAnnual: 0,
-      extraPaymentOneTime: 0,
+      extraPaymentAnnual: extraAnnual,
+      extraPaymentOneTime: extraOneTime,
       extraPaymentOneTimeMonth: 1,
       startDate: '2026-11',
     });
-  }, [loanBalance, interestRate, remainingYears, extraMonthly]);
+  }, [loanBalance, interestRate, remainingYears, extraMonthly, extraAnnual, extraOneTime]);
 
   // Quick comparison tiers
   const tiers = [100, 250, 500, 750].map((extra) => {
@@ -91,18 +96,18 @@ export const ExtraPaymentsCalculator: React.FC<ExtraPaymentsCalculatorProps> = (
       <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Extra Payments &amp; Loan Payoff Accelerator
+            Mortgage Payoff &amp; Extra Payment Calculator
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            See exactly how small extra monthly or bi-weekly principal payments knock years off your US mortgage and save tens of thousands in bank interest.
+            Calculate your early mortgage payoff date and see how extra monthly, annual, or lump-sum principal payments save tens of thousands in US home loan interest.
           </p>
         </div>
 
         <button
           onClick={() =>
-            onOpenReport?.('Loan Payoff Acceleration Plan', {
+            onOpenReport?.('Mortgage Payoff Acceleration Plan', {
               type: 'extra-payments',
-              inputs: { loanBalance, interestRate, remainingYears, extraMonthly },
+              inputs: { loanBalance, interestRate, remainingYears, extraMonthly, extraAnnual, extraOneTime },
               result: acceleratedCalc,
             })
           }
@@ -191,13 +196,51 @@ export const ExtraPaymentsCalculator: React.FC<ExtraPaymentsCalculatorProps> = (
                 </div>
               </div>
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  Extra Annual Payment ($/yr)
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">
+                    $
+                  </span>
+                  <input
+                    type="number"
+                    step="500"
+                    value={extraAnnual || ''}
+                    onChange={(e) => setExtraAnnual(parseFloat(e.target.value) || 0)}
+                    className="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-mono"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-slate-700 block mb-1">
+                  One-Time Lump Sum ($)
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">
+                    $
+                  </span>
+                  <input
+                    type="number"
+                    step="1000"
+                    value={extraOneTime || ''}
+                    onChange={(e) => setExtraOneTime(parseFloat(e.target.value) || 0)}
+                    className="w-full pl-8 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 font-mono"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Acceleration Tier Comparison Grid */}
           <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-3">
-            <h3 className="text-sm font-bold text-slate-900">
+            <h2 className="text-sm font-bold text-slate-900">
               Compare Extra Payment Acceleration Tiers
-            </h3>
+            </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {tiers.map((t) => (
                 <button
@@ -225,7 +268,7 @@ export const ExtraPaymentsCalculator: React.FC<ExtraPaymentsCalculatorProps> = (
         <div className="lg:col-span-5 space-y-6">
           <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-xs space-y-5">
             <p className="text-xs uppercase font-bold tracking-wider text-slate-500">
-              Total Interest Saved With +${extraMonthly}/mo
+              Total Interest Saved With Extra Payments
             </p>
             <div className="flex items-baseline gap-1">
               <span className="text-3xl sm:text-4xl font-extrabold text-emerald-600 font-mono tracking-tight tabular-nums">
@@ -236,10 +279,10 @@ export const ExtraPaymentsCalculator: React.FC<ExtraPaymentsCalculatorProps> = (
             <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2 text-xs text-emerald-950">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-                <span className="font-bold text-sm">Debt Freedom Timeline</span>
+                <span className="font-bold text-sm">Mortgage Payoff Timeline</span>
               </div>
               <p>
-                By adding just <strong>${extraMonthly}/month</strong> to your regular principal:
+                With your extra principal schedule (+<strong>${extraMonthly}/mo</strong>):
               </p>
               <div className="space-y-1.5 pt-2 border-t border-emerald-200">
                 <div className="flex justify-between">
@@ -249,7 +292,7 @@ export const ExtraPaymentsCalculator: React.FC<ExtraPaymentsCalculatorProps> = (
                   </strong>
                 </div>
                 <div className="flex justify-between">
-                  <span>Years Eliminated:</span>
+                  <span>Time Eliminated:</span>
                   <strong className="text-emerald-700 font-mono">
                     {Math.floor(acceleratedCalc.monthsSaved / 12)} Years {acceleratedCalc.monthsSaved % 12} Months
                   </strong>
@@ -274,6 +317,35 @@ export const ExtraPaymentsCalculator: React.FC<ExtraPaymentsCalculatorProps> = (
           </div>
         </div>
       </div>
+
+      {/* Educational Payoff Guide & Visible FAQs for SEO + User Clarity */}
+      <section className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-6">
+        <div className="space-y-2">
+          <h2 className="text-lg font-bold text-slate-900">
+            How Extra Mortgage Principal Payments Accelerate Payoff
+          </h2>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Every standard US mortgage payment splits between loan principal and monthly interest calculated on your remaining balance. Adding extra principal-only payments reduces the balance immediately, which lowers next month&apos;s interest charge and creates a compounding snowball effect toward early debt freedom.
+          </p>
+          <p className="text-xs text-slate-500">
+            Methodology: Standard monthly compounding amortization (M = P[r(1+r)^n] / [(1+r)^n - 1]) aligned with CFPB mortgage payoff guidelines. Updated December 2026.
+          </p>
+        </div>
+
+        <div className="border-t border-slate-100 pt-5 space-y-4">
+          <h2 className="text-lg font-bold text-slate-900">
+            Mortgage Payoff Frequently Asked Questions
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {faqs.map((faq) => (
+              <article key={faq.question} className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                <h3 className="text-sm font-bold text-slate-900">{faq.question}</h3>
+                <p className="text-xs text-slate-600 leading-relaxed">{faq.answer}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
